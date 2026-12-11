@@ -2,7 +2,7 @@
 
 import Image from "next/image"
 import Link from "next/link"
-import { ArrowRight, BadgeCheck, BellRing, CircleCheck, Star, Wrench } from "lucide-react"
+import { BadgeCheck, BellRing, CircleCheck, Search, Star, Wrench } from "lucide-react"
 import { motion, useReducedMotion } from "motion/react"
 
 import { buttonVariants } from "@/components/ui/button"
@@ -17,10 +17,12 @@ const highlights = [
 export function Hero() {
   const reduceMotion = useReducedMotion()
 
-  const initial = reduceMotion ? false : { opacity: 0, y: 22 }
-  const animate = reduceMotion ? undefined : { opacity: 1, y: 0 }
+  const initial = { opacity: 0, y: 22 }
+  const animate = { opacity: 1, y: 0 }
   const transition = (delay: number) =>
-    reduceMotion ? undefined : { duration: 0.6, ease: "easeOut" as const, delay }
+    reduceMotion
+      ? { duration: 0 }
+      : { duration: 0.6, ease: "easeOut" as const, delay }
 
   return (
     <section className="relative overflow-hidden">
@@ -83,8 +85,8 @@ export function Hero() {
                 "h-12 rounded-full px-6 text-sm shadow-lg shadow-primary/20"
               )}
             >
-              Explore Services
-              <ArrowRight className="size-4" />
+              Search services
+              <Search className="size-4" />
             </Link>
             <Link
               href="/#how-it-works"
@@ -136,16 +138,17 @@ export function Hero() {
                 fill
                 priority
                 sizes="(max-width: 1024px) 100vw, 45vw"
+                unoptimized
                 className="object-cover"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-primary/45 via-primary/5 to-transparent" />
 
               <motion.div
-                initial={reduceMotion ? false : { opacity: 0, y: 14 }}
-                animate={reduceMotion ? undefined : { opacity: 1, y: 0 }}
+                initial={{ opacity: 0, y: 14 }}
+                animate={{ opacity: 1, y: 0 }}
                 transition={
                   reduceMotion
-                    ? undefined
+                    ? { duration: 0 }
                     : { duration: 0.5, delay: 0.35, ease: "easeOut" as const }
                 }
                 className="absolute bottom-4 left-4 right-4 rounded-2xl border border-white/30 bg-white/90 p-4 shadow-lg backdrop-blur"
@@ -155,22 +158,22 @@ export function Hero() {
                     <Wrench className="size-5" />
                   </span>
                   <div className="min-w-0">
-                    <p className="text-sm font-semibold text-foreground">Repair in progress</p>
-                    <p className="text-xs text-muted-foreground">Laptop diagnostics &amp; thermal check</p>
+                    <p className="text-sm font-semibold text-foreground">Repair journey preview</p>
+                    <p className="text-xs text-muted-foreground">Service details shown for illustration</p>
                   </div>
                   <span className="ml-auto rounded-full bg-mint px-2.5 py-1 text-[11px] font-semibold text-primary">
-                    Live
+                    Preview
                   </span>
                 </div>
               </motion.div>
             </div>
 
             <motion.div
-              initial={reduceMotion ? false : { opacity: 0, x: 16, y: -8 }}
-              animate={reduceMotion ? undefined : { opacity: 1, x: 0, y: 0 }}
+              initial={{ opacity: 0, x: 16, y: -8 }}
+              animate={{ opacity: 1, x: 0, y: 0 }}
               transition={
                 reduceMotion
-                  ? undefined
+                  ? { duration: 0 }
                   : { duration: 0.5, delay: 0.45, ease: "easeOut" as const }
               }
               className="absolute -right-2 top-8 hidden w-48 rounded-2xl border border-white/70 bg-white/95 p-3 shadow-xl shadow-primary/10 sm:block"
@@ -180,26 +183,26 @@ export function Hero() {
                   <BellRing className="size-4" />
                 </span>
                 <div>
-                  <p className="text-xs font-semibold text-foreground">Technician assigned</p>
+                  <p className="text-xs font-semibold text-foreground">Request preview</p>
                   <p className="mt-0.5 text-[11px] leading-4 text-muted-foreground">
-                    Verified expert arriving in 25 min
+                    Illustration of the booking journey
                   </p>
                 </div>
               </div>
             </motion.div>
 
             <motion.div
-              initial={reduceMotion ? false : { opacity: 0, x: -16, y: 8 }}
-              animate={reduceMotion ? undefined : { opacity: 1, x: 0, y: 0 }}
+              initial={{ opacity: 0, x: -16, y: 8 }}
+              animate={{ opacity: 1, x: 0, y: 0 }}
               transition={
                 reduceMotion
-                  ? undefined
+                  ? { duration: 0 }
                   : { duration: 0.5, delay: 0.5, ease: "easeOut" as const }
               }
               className="absolute -left-2 bottom-28 hidden items-center gap-2 rounded-full border border-white/70 bg-white/95 px-3 py-2 shadow-xl shadow-primary/10 sm:flex"
             >
               <Star className="size-4 fill-primary text-primary" />
-              <span className="text-xs font-semibold text-foreground">4.9/5 customer rating</span>
+              <span className="text-xs font-semibold text-foreground">Clear service details</span>
             </motion.div>
           </div>
         </motion.div>

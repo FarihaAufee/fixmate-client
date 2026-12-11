@@ -5,6 +5,7 @@ import Link from "next/link"
 import { ArrowRight, Menu } from "lucide-react"
 
 import { Logo } from "@/components/layout/logo"
+import { AuthNav, AuthNavMobile } from "@/components/auth/auth-nav"
 import { Button, buttonVariants } from "@/components/ui/button"
 import {
   Sheet,
@@ -40,27 +41,7 @@ export function Navbar() {
           ))}
         </nav>
 
-        <div className="hidden items-center gap-2 md:flex">
-          <Link
-            href="/#how-it-works"
-            className={cn(
-              buttonVariants({ variant: "ghost", size: "lg" }),
-              "h-10 rounded-full px-4 text-sm text-muted-foreground hover:bg-mint/60 hover:text-primary"
-            )}
-          >
-            How it works
-          </Link>
-          <Link
-            href="/services"
-            className={cn(
-              buttonVariants({ size: "lg" }),
-              "h-10 rounded-full px-5 text-sm shadow-sm shadow-primary/20"
-            )}
-          >
-            Explore Services
-            <ArrowRight className="size-4" />
-          </Link>
-        </div>
+        <AuthNav />
 
         <Sheet open={open} onOpenChange={setOpen}>
           <SheetTrigger
@@ -101,26 +82,17 @@ export function Navbar() {
             </nav>
 
             <div className="mt-auto flex flex-col gap-2 border-t px-4 py-4">
+              <AuthNavMobile onNavigate={() => setOpen(false)} />
               <Link
                 href="/services"
-                onClick={() => setOpen(false)}
-                className={cn(
-                  buttonVariants({ size: "lg" }),
-                  "h-11 w-full rounded-full text-sm shadow-sm shadow-primary/20"
-                )}
-              >
-                Explore Services
-                <ArrowRight className="size-4" />
-              </Link>
-              <Link
-                href="/#how-it-works"
                 onClick={() => setOpen(false)}
                 className={cn(
                   buttonVariants({ variant: "outline", size: "lg" }),
                   "h-11 w-full rounded-full border-primary/15 bg-white/70 text-sm"
                 )}
               >
-                How It Works
+                Explore Services
+                <ArrowRight className="size-4" />
               </Link>
             </div>
           </SheetContent>

@@ -1,4 +1,5 @@
-﻿import { howItWorksSteps } from "@/lib/home-data"
+﻿import { howItWorksSteps } from "@/lib/site-content"
+
 
 import { Reveal, Stagger, StaggerItem } from "./motion"
 import { SectionHeading } from "./section-heading"

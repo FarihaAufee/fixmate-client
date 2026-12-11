@@ -1,4 +1,5 @@
-﻿import { whyChooseFeatures } from "@/lib/home-data"
+﻿import { whyChooseFeatures } from "@/lib/site-content"
+
 
 import { Reveal, Stagger, StaggerItem } from "./motion"
 import { SectionHeading } from "./section-heading"

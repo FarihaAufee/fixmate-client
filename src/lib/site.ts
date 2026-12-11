@@ -16,27 +16,10 @@ export const navLinks = [
   { label: "Testimonials", href: "/#testimonials" },
 ] as const
 
-export const footerLinks = [
-  {
-    title: "Navigation",
-    links: [
-      { label: "Home", href: "/" },
-      { label: "Services", href: "/services" },
-      { label: "How It Works", href: "/#how-it-works" },
-      { label: "Why FixMate", href: "/#why-fixmate" },
-      { label: "Testimonials", href: "/#testimonials" },
-    ],
-  },
-  {
-    title: "Popular Categories",
-    links: [
-      { label: "Smartphone", href: "/services?category=Smartphone" },
-      { label: "Laptop & PC", href: "/services?category=Laptop%20%26%20PC" },
-      { label: "AC", href: "/services?category=AC" },
-      { label: "Refrigerator", href: "/services?category=Refrigerator" },
-      { label: "TV", href: "/services?category=TV" },
-      { label: "Washing Machine", href: "/services?category=Washing%20Machine" },
-      { label: "Electrical", href: "/services?category=Electrical" },
-    ],
-  },
+export const footerNavigationLinks = [
+  { label: "Home", href: "/" },
+  { label: "Services", href: "/services" },
+  { label: "How It Works", href: "/#how-it-works" },
+  { label: "Why FixMate", href: "/#why-fixmate" },
+  { label: "Testimonials", href: "/#testimonials" },
 ] as const

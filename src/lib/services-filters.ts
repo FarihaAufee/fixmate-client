@@ -1,103 +1,114 @@
 ﻿import {
-  marketplaceServices,
-  serviceCategories,
-  serviceModes,
-  type MarketplaceService,
-  type ServiceCategory,
-  type ServiceMode,
+  isServiceSort,
+  type ServiceListQuery,
   type ServiceSort,
-} from "./services-data"
+} from "@/lib/api/types"
 
-export type ServiceFilters = {
+export type ServiceQuery = {
   q: string
-  category: ServiceCategory | "all"
-  mode: ServiceMode | "all"
+  category: string | null
+  location: string
+  minPrice: number | null
+  maxPrice: number | null
   sort: ServiceSort
+  page: number
 }
 
-export const defaultServiceFilters: ServiceFilters = {
+export type ServiceQueryParams =
+  | Record<string, string | string[] | undefined>
+  | URLSearchParams
+
+export const servicesPageSize = 9
+
+export const defaultServiceQuery: ServiceQuery = {
   q: "",
-  category: "all",
-  mode: "all",
+  category: null,
+  location: "",
+  minPrice: null,
+  maxPrice: null,
   sort: "newest",
+  page: 1,
 }
 
-export function isServiceCategory(value: string | null): value is ServiceCategory {
-  return value !== null && (serviceCategories as readonly string[]).includes(value)
+function readParam(params: ServiceQueryParams, key: string): string | null {
+  if (params instanceof URLSearchParams) {
+    return params.get(key)
+  }
+
+  const value = params[key]
+
+  if (Array.isArray(value)) {
+    return value[0] ?? null
+  }
+
+  return typeof value === "string" ? value : null
 }
 
-export function isServiceMode(value: string | null): value is ServiceMode {
-  return value !== null && (serviceModes as readonly string[]).includes(value)
+function parseNonNegativeNumber(value: string | null): number | null {
+  if (value === null) return null
+
+  const trimmed = value.trim()
+  if (!trimmed) return null
+
+  const number = Number(trimmed)
+  return Number.isFinite(number) && number >= 0 ? number : null
 }
 
-export function isServiceSort(value: string | null): value is ServiceSort {
-  return value === "newest" || value === "price-asc" || value === "price-desc"
+function parsePage(value: string | null): number {
+  if (value === null) return 1
+
+  const page = Number.parseInt(value.trim(), 10)
+  return Number.isSafeInteger(page) && page > 0 ? page : 1
 }
 
-export function parseServiceFilters(params: URLSearchParams): ServiceFilters {
-  const q = params.get("q")?.trim() ?? ""
-  const categoryParam = params.get("category")
-  const modeParam = params.get("mode")
-  const sortParam = params.get("sort")
+export function parseServiceQuery(params: ServiceQueryParams): ServiceQuery {
+  const category = readParam(params, "category")?.trim() ?? ""
+  const sort = readParam(params, "sort")
 
   return {
-    q,
-    category: isServiceCategory(categoryParam) ? categoryParam : "all",
-    mode: isServiceMode(modeParam) ? modeParam : "all",
-    sort: isServiceSort(sortParam) ? sortParam : "newest",
+    q: readParam(params, "q")?.trim() ?? "",
+    category: category.length > 0 ? category : null,
+    location: readParam(params, "location")?.trim() ?? "",
+    minPrice: parseNonNegativeNumber(readParam(params, "minPrice")),
+    maxPrice: parseNonNegativeNumber(readParam(params, "maxPrice")),
+    sort: sort && isServiceSort(sort) ? sort : "newest",
+    page: parsePage(readParam(params, "page")),
   }
 }
 
-export function filtersToSearchParams(filters: ServiceFilters): URLSearchParams {
+export function serviceQueryToSearchParams(query: ServiceQuery): URLSearchParams {
   const params = new URLSearchParams()
-  const q = filters.q.trim()
-  if (q) params.set("q", q)
-  if (filters.category !== "all") params.set("category", filters.category)
-  if (filters.mode !== "all") params.set("mode", filters.mode)
-  if (filters.sort !== "newest") params.set("sort", filters.sort)
+
+  if (query.q.trim()) params.set("q", query.q.trim())
+  if (query.category) params.set("category", query.category)
+  if (query.location.trim()) params.set("location", query.location.trim())
+  if (query.minPrice !== null) params.set("minPrice", String(query.minPrice))
+  if (query.maxPrice !== null) params.set("maxPrice", String(query.maxPrice))
+  if (query.sort !== "newest") params.set("sort", query.sort)
+  if (query.page > 1) params.set("page", String(query.page))
+
   return params
 }
 
-export function hasActiveFilters(filters: ServiceFilters): boolean {
+export function hasActiveServiceQuery(query: ServiceQuery): boolean {
   return (
-    filters.q.trim().length > 0 ||
-    filters.category !== "all" ||
-    filters.mode !== "all" ||
-    filters.sort !== "newest"
+    query.q.trim().length > 0 ||
+    query.category !== null ||
+    query.location.trim().length > 0 ||
+    query.minPrice !== null ||
+    query.maxPrice !== null ||
+    query.sort !== "newest"
   )
 }
 
-export function applyServiceFilters(
-  services: MarketplaceService[],
-  filters: ServiceFilters
-): MarketplaceService[] {
-  const query = filters.q.trim().toLowerCase()
-  let result = services.filter((service) => {
-    const matchesQuery =
-      query.length === 0 || service.title.toLowerCase().includes(query)
-    const matchesCategory =
-      filters.category === "all" || service.category === filters.category
-    const matchesMode = filters.mode === "all" || service.serviceMode === filters.mode
-    return matchesQuery && matchesCategory && matchesMode
-  })
-
-  result = [...result].sort((a, b) => {
-    switch (filters.sort) {
-      case "price-asc":
-        return a.startingPrice - b.startingPrice
-      case "price-desc":
-        return b.startingPrice - a.startingPrice
-      case "newest":
-      default:
-        return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
-    }
-  })
-
-  return result
-}
-
-export function getFilteredMarketplaceServices(
-  filters: ServiceFilters
-): MarketplaceService[] {
-  return applyServiceFilters(marketplaceServices, filters)
+export function toServiceListQuery(query: ServiceQuery): ServiceListQuery {
+  return {
+    q: query.q,
+    category: query.category,
+    location: query.location.trim() || null,
+    minPrice: query.minPrice ?? undefined,
+    maxPrice: query.maxPrice ?? undefined,
+    sort: query.sort,
+    page: query.page,
+  }
 }

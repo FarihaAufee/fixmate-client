@@ -33,7 +33,7 @@ export function ServicesPageHeader() {
             Find the Right Expert for Your Device
           </h1>
           <p className="mt-4 max-w-2xl text-base leading-7 text-muted-foreground sm:text-lg">
-            Browse trusted repair professionals by category, service mode and price. Compare
+            Browse trusted repair professionals by category, location and price. Compare
             options, choose with confidence and book the right help for your device or home
             appliance.
           </p>

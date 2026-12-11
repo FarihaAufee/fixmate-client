@@ -7,18 +7,18 @@ import { ArrowUpRight, MapPin, Store, UserRound, Wrench } from "lucide-react"
 
 import { Badge } from "@/components/ui/badge"
 import { Card, CardContent } from "@/components/ui/card"
-import type { MarketplaceService } from "@/lib/services-data"
+import type { ServiceView as Service } from "@/lib/api/types"
+import { getServiceImageSrc, isUnoptimizedImage, SERVICE_IMAGE_PLACEHOLDER } from "@/lib/image-src"
+import { formatServicePrice } from "@/lib/service-details"
 import { cn } from "@/lib/utils"
 
-const FALLBACK_IMAGE =
-  "https://images.unsplash.com/photo-1581092918056-0c4c3acd3789?auto=format&fit=crop&w=1200&q=80"
-
 export function formatStartingPrice(price: number): string {
-  return `$${price}`
+  return formatServicePrice(price)
 }
 
-export function MarketplaceServiceCard({ service }: { service: MarketplaceService }) {
-  const [imgSrc, setImgSrc] = useState(service.image)
+export function MarketplaceServiceCard({ service }: { service: Service }) {
+  const [imgSrc, setImgSrc] = useState(() => getServiceImageSrc(service.image))
+
 
   return (
     <Card className="group flex h-full flex-col overflow-hidden border-border/70 bg-card py-0 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-primary/20 hover:shadow-xl hover:shadow-primary/5">
@@ -28,8 +28,9 @@ export function MarketplaceServiceCard({ service }: { service: MarketplaceServic
           alt={service.title}
           fill
           sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+          unoptimized={isUnoptimizedImage(imgSrc)}
           className="object-cover transition-transform duration-500 group-hover:scale-[1.03]"
-          onError={() => setImgSrc(FALLBACK_IMAGE)}
+          onError={() => setImgSrc(SERVICE_IMAGE_PLACEHOLDER)}
         />
         <div className="absolute left-3 top-3 flex flex-wrap gap-2">
           <Badge className="border border-white/40 bg-white/90 text-primary shadow-sm backdrop-blur">
@@ -88,7 +89,8 @@ export function MarketplaceServiceCard({ service }: { service: MarketplaceServic
               Starting at
             </p>
             <p className="font-heading text-lg font-bold text-primary">
-              {formatStartingPrice(service.startingPrice)}
+              {formatServicePrice(service.startingPrice)}
+
             </p>
           </div>
           <Link

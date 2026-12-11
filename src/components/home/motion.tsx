@@ -15,17 +15,17 @@ type RevealProps = {
 export function Reveal({ children, className, delay = 0, y = 18 }: RevealProps) {
   const reduceMotion = useReducedMotion()
 
-  if (reduceMotion) {
-    return <div className={className}>{children}</div>
-  }
-
   return (
     <motion.div
       className={cn(className)}
       initial={{ opacity: 0, y }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, amount: 0.2 }}
-      transition={{ duration: 0.55, ease: "easeOut" as const, delay }}
+      transition={{
+        duration: reduceMotion ? 0 : 0.55,
+        ease: "easeOut" as const,
+        delay: reduceMotion ? 0 : delay,
+      }}
     >
       {children}
     </motion.div>
@@ -42,10 +42,6 @@ type StaggerProps = {
 export function Stagger({ children, className, delayChildren = 0.05, stagger = 0.08 }: StaggerProps) {
   const reduceMotion = useReducedMotion()
 
-  if (reduceMotion) {
-    return <div className={className}>{children}</div>
-  }
-
   return (
     <motion.div
       className={className}
@@ -56,8 +52,8 @@ export function Stagger({ children, className, delayChildren = 0.05, stagger = 0
         hidden: {},
         show: {
           transition: {
-            staggerChildren: stagger,
-            delayChildren,
+            staggerChildren: reduceMotion ? 0 : stagger,
+            delayChildren: reduceMotion ? 0 : delayChildren,
           },
         },
       }}
@@ -70,16 +66,16 @@ export function Stagger({ children, className, delayChildren = 0.05, stagger = 0
 export function StaggerItem({ children, className }: { children: ReactNode; className?: string }) {
   const reduceMotion = useReducedMotion()
 
-  if (reduceMotion) {
-    return <div className={className}>{children}</div>
-  }
-
   return (
     <motion.div
       className={className}
       variants={{
         hidden: { opacity: 0, y: 16 },
-        show: { opacity: 1, y: 0, transition: { duration: 0.45, ease: "easeOut" as const } },
+        show: {
+          opacity: 1,
+          y: 0,
+          transition: { duration: reduceMotion ? 0 : 0.45, ease: "easeOut" as const },
+        },
       }}
     >
       {children}

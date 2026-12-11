@@ -1,9 +1,12 @@
-﻿import Link from "next/link"
+﻿import { Suspense } from "react"
+import Link from "next/link"
 import { ArrowUpRight, Mail, MapPin, Phone } from "lucide-react"
 import { FaInstagram, FaLinkedinIn, FaXTwitter } from "react-icons/fa6"
 
 import { Logo } from "@/components/layout/logo"
-import { footerLinks, siteConfig } from "@/lib/site"
+import { Skeleton } from "@/components/ui/skeleton"
+import { fetchCategories } from "@/lib/api/categories"
+import { footerNavigationLinks, siteConfig } from "@/lib/site"
 
 const socialLinks = [
   { label: "FixMate on X", href: "https://x.com", icon: FaXTwitter },
@@ -19,9 +22,53 @@ const socialLinks = [
   },
 ]
 
-export function Footer() {
-  const [navigation, popularCategories] = footerLinks
+function FooterCategoriesSkeleton() {
+  return (
+    <ul className="mt-4 flex flex-col gap-3" aria-busy="true">
+      {Array.from({ length: 7 }).map((_, index) => (
+        <li key={index}>
+          <Skeleton className="h-4 w-28 bg-primary-foreground/10" />
+        </li>
+      ))}
+    </ul>
+  )
+}
 
+async function FooterCategories() {
+  const result = await fetchCategories({ featured: true, limit: 7 })
+
+  if (!result.ok || result.data.length === 0) {
+    return (
+      <ul className="mt-4 flex flex-col gap-3">
+        <li>
+          <Link
+            href="/services"
+            className="text-sm text-primary-foreground/75 transition-colors hover:text-mint"
+          >
+            Browse all services
+          </Link>
+        </li>
+      </ul>
+    )
+  }
+
+  return (
+    <ul className="mt-4 flex flex-col gap-3">
+      {result.data.map((category) => (
+        <li key={category.id}>
+          <Link
+            href={`/services?category=${encodeURIComponent(category.name)}`}
+            className="text-sm text-primary-foreground/75 transition-colors hover:text-mint"
+          >
+            {category.name}
+          </Link>
+        </li>
+      ))}
+    </ul>
+  )
+}
+
+export function Footer() {
   return (
     <footer className="bg-primary text-primary-foreground">
       <div className="container-page py-14 lg:py-16">
@@ -49,10 +96,10 @@ export function Footer() {
 
           <div>
             <h3 className="font-heading text-sm font-bold uppercase tracking-[0.16em] text-primary-foreground/50">
-              {navigation.title}
+              Navigation
             </h3>
             <ul className="mt-4 flex flex-col gap-3">
-              {navigation.links.map((link) => (
+              {footerNavigationLinks.map((link) => (
                 <li key={link.label}>
                   <Link
                     href={link.href}
@@ -68,20 +115,11 @@ export function Footer() {
 
           <div>
             <h3 className="font-heading text-sm font-bold uppercase tracking-[0.16em] text-primary-foreground/50">
-              {popularCategories.title}
+              Popular Categories
             </h3>
-            <ul className="mt-4 flex flex-col gap-3">
-              {popularCategories.links.map((link) => (
-                <li key={link.label}>
-                  <Link
-                    href={link.href}
-                    className="text-sm text-primary-foreground/75 transition-colors hover:text-mint"
-                  >
-                    {link.label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
+            <Suspense fallback={<FooterCategoriesSkeleton />}>
+              <FooterCategories />
+            </Suspense>
           </div>
 
           <div>
