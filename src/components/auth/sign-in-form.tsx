@@ -5,10 +5,10 @@ import { useState } from "react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { ArrowRight } from "lucide-react"
-import { FcGoogle } from "react-icons/fc"
 import { toast } from "sonner"
 
 import { PasswordField, TextField } from "@/components/auth/form-field"
+import { GoogleSignInButton } from "@/components/auth/google-sign-in-button"
 import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
 import { Label } from "@/components/ui/label"
@@ -189,23 +189,10 @@ export function SignInForm({ onSubmit }: SignInFormProps) {
           <span className="h-px flex-1 bg-border" />
         </div>
 
-        <Button
-          type="button"
-          variant="outline"
-          size="lg"
-          onClick={() =>
-            toast.info("Google sign-in is not connected", {
-              description: "This button is a UI placeholder for a future phase.",
-            })
-          }
-          className="mt-6 h-12 w-full rounded-full text-sm"
-        >
-          <FcGoogle className="size-5" />
-          Continue with Google
-          <span className="ml-auto rounded-full bg-muted px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
-            UI only
-          </span>
-        </Button>
+        <GoogleSignInButton
+          callbackURL="/dashboard"
+          errorCallbackURL="/sign-in"
+        />
 
         <p className="mt-6 text-center text-sm text-muted-foreground">
           New to FixMate?{" "}

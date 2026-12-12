@@ -8,6 +8,7 @@ import { ArrowRight } from "lucide-react"
 import { toast } from "sonner"
 
 import { PasswordField, TextField } from "@/components/auth/form-field"
+import { GoogleSignInButton } from "@/components/auth/google-sign-in-button"
 import { RoleSelect } from "@/components/auth/role-select"
 import { Button } from "@/components/ui/button"
 import { authClient } from "@/lib/auth-client"
@@ -195,6 +196,11 @@ export function SignUpForm({ onSubmit }: SignUpFormProps) {
           </span>
           <span className="h-px flex-1 bg-border" />
         </div>
+
+        <GoogleSignInButton
+          callbackURL="/dashboard"
+          errorCallbackURL="/sign-up"
+        />
 
         <p className="mt-6 text-center text-sm text-muted-foreground">
           Already have an account?{" "}
