@@ -1,18 +1,26 @@
-﻿import { redirect } from "next/navigation";
+﻿"use client";
 
-import {
-  getDashboardPath,
-  getDashboardSession,
-} from "@/lib/auth-server";
+import { useEffect } from "react";
+import { useRouter } from "next/navigation";
 
-export const instant = false;
+import { getDashboardPath, isAppRole, useAuthSession } from "@/lib/auth-session";
 
-export default async function DashboardIndexPage() {
-  const session = await getDashboardSession();
+export default function DashboardIndexPage() {
+  const router = useRouter();
+  const { data: session, isPending } = useAuthSession();
 
-  if (!session) {
-    redirect("/sign-in");
-  }
+  useEffect(() => {
+    if (isPending) return;
+    if (!session || !isAppRole(session.user.role)) {
+      router.replace("/sign-in");
+      return;
+    }
+    router.replace(getDashboardPath(session.user.role));
+  }, [isPending, router, session]);
 
-  redirect(getDashboardPath(session.user.role));
+  return (
+    <p className="p-8 text-sm text-muted-foreground" role="status">
+      Redirecting to your dashboard...
+    </p>
+  );
 }

@@ -12,9 +12,11 @@ export default async function DashboardLayout({
 }) {
   const session = await getDashboardSession();
 
-  if (!session) {
-    redirect("/sign-in");
+  if (session) {
+    return <>{children}</>;
   }
 
+  // No session cookie on this domain (expected in cross-origin deployments);
+  // DashboardShell performs client-side auth/role verification.
   return <>{children}</>;
 }

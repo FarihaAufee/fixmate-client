@@ -16,7 +16,7 @@ export default async function CustomerDashboardLayout({
   const session = await getDashboardSession();
 
   if (!session) {
-    redirect("/sign-in");
+    return <>{children}</>;
   }
 
   if (session.user.role !== "customer") {

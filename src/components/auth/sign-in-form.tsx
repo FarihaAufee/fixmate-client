@@ -79,6 +79,11 @@ export function SignInForm({ onSubmit }: SignInFormProps) {
         email: values.email,
         password: values.password,
         rememberMe,
+        fetchOptions: {
+          onSuccess: async () => {
+            await authClient.getSession()
+          },
+        },
       })
 
       if (error) {
@@ -92,8 +97,8 @@ export function SignInForm({ onSubmit }: SignInFormProps) {
         ? sessionRole
         : (data?.user as { role?: string } | undefined)?.role
       toast.success("Signed in", { description: "Welcome back." })
-      router.push(getDashboardPath(role))
       router.refresh()
+      router.push(getDashboardPath(role))
     } catch (error) {
       toast.error("Sign-in failed", {
         description: error instanceof Error ? error.message : "Please try again.",

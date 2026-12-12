@@ -81,11 +81,17 @@ export function SignUpForm({ onSubmit }: SignUpFormProps) {
         email: values.email,
         password: values.password,
         role: values.role,
+        fetchOptions: {
+          onSuccess: async () => {
+            await authClient.getSession()
+          },
+        },
       } as {
         name: string
         email: string
         password: string
         role: "customer" | "technician"
+        fetchOptions: { onSuccess: () => Promise<void> }
       })
 
       if (error) {
@@ -93,10 +99,11 @@ export function SignUpForm({ onSubmit }: SignUpFormProps) {
         return
       }
 
+      await authClient.getSession()
       const nextRole = (data?.user as { role?: string } | undefined)?.role ?? values.role
       toast.success("Account created", { description: "Welcome to FixMate." })
-      router.push(getDashboardPath(nextRole))
       router.refresh()
+      router.push(getDashboardPath(nextRole))
     } catch (error) {
       toast.error("Registration failed", {
         description: error instanceof Error ? error.message : "Please try again.",
