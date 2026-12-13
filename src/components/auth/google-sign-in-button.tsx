@@ -15,6 +15,16 @@ type GoogleSignInButtonProps = {
   className?: string
 }
 
+function toAbsoluteFrontendUrl(url: string) {
+  if (typeof window === "undefined") return url
+
+  try {
+    return new URL(url, window.location.origin).toString()
+  } catch {
+    return url
+  }
+}
+
 export function GoogleSignInButton({
   callbackURL = "/dashboard",
   errorCallbackURL,
@@ -55,8 +65,8 @@ export function GoogleSignInButton({
     try {
       const { error } = await authClient.signIn.social({
         provider: "google",
-        callbackURL,
-        errorCallbackURL,
+        callbackURL: toAbsoluteFrontendUrl(callbackURL),
+        errorCallbackURL: toAbsoluteFrontendUrl(errorCallbackURL),
       })
 
       if (error) {
